@@ -1,10 +1,11 @@
+# Adapter for Binder and the REMARK tooling: it installs Python and uv only.
+# Every Python dependency is pinned in uv.lock; setup_env.sh (called by reproduce.sh and
+# binder/postBuild) builds the environment from it.
 name: krusellsmith
 channels:
   - conda-forge
 dependencies:
   - python=3.12
-  - econ-ark=0.17.2
-  - sympy  # econ-ark 0.17.2 imports sympy without declaring it
-  - ipython
-  - matplotlib
-  - scipy
+  - pip
+  - pip:
+    - uv==0.8.13

@@ -61,7 +61,7 @@
 # #### Aggregate
 # Aggregate output ($\bar{y}$) is produced using a Cobb-Douglas production function using capital and labor. (Bars over variables indicate the aggregate value of a variable that has different values across different idiosyncratic consumers).
 #
-# $z$ denotes the aggregate shock to productivity. $z$ can take two values, either $z_g$ -- the "good" state, or $z_b < z_g$ -- the "bad" state.  Consumers gain income from providing labor, and from the rental return on any capital they own.  Labor and capital markets are perfectly efficient so both factors are both paid their marginal products.
+# $z$ denotes the aggregate shock to productivity. $z$ can take two values, either $z_g$ -- the "good" state, or $z_b < z_g$ -- the "bad" state.  Consumers gain income from providing labor, and from the rental return on any capital they own.  Labor and capital markets are perfectly efficient so both factors are paid their marginal products.
 #
 # The agent can choose to save by buying capital $k$ which is bounded below at the borrowing constraint of 0.
 #
@@ -77,7 +77,7 @@
 #
 # #### Idiosyncratic and Aggregate Together
 #
-# The individual shocks satisfy the law of large numbers, and the model is constructed so that the number of agents who are unemployed in the good state always equals $u_g$, and is always $u_b$ in the bad state. Given the aggregate state, individual shocks are independent from each other.
+# The individual shocks satisfy the law of large numbers, and the model is constructed so that the fraction of agents who are unemployed is always $u_g$ in the good state and $u_b$ in the bad state. Given the aggregate state, individual shocks are independent from each other.
 #
 # For the individual, the probability of moving between a good state and employment to a bad state and unemployment is denoted $\pi_{gb10}$ with similar notation for the other transition probabilities.
 #
@@ -98,7 +98,7 @@
 # \end{eqnarray*}
 
 # %% [markdown]
-# Krusell and Smith define an equilibrium as a law of motion $H$, a value function $V$, a rule for updating capital $f$ and pricing functions $r$ and $w$, such that $V$ and $f$ solve the consumers problem, $r$ and $w$ denote the marginal products of capital and labour, and $H$ is consistent with $f$ (i.e. if we add up all of the individual agents capital choices we get the correct distribution of capital).
+# Krusell and Smith define an equilibrium as a law of motion $H$, a value function $V$, a rule for updating capital $f$ and pricing functions $r$ and $w$, such that $V$ and $f$ solve the consumers' problem, $r$ and $w$ denote the marginal products of capital and labor, and $H$ is consistent with $f$ (i.e. if we add up all of the individual agents capital choices we get the correct distribution of capital).
 
 # %% [markdown]
 # ##### Discussion of the KS Algorithm
@@ -107,24 +107,24 @@
 #
 # KS simplified this problem by noting the following. 
 #
-# 1. The agent cares about the future aggregate aggregate state only insofar as that state affects their own personal value of $c$
+# 1. The agent cares about the future aggregate state only insofar as that state affects their own personal value of $c$
 # 1. Future values of $c$ depend on the aggregate state only through the budget constraint
 # 1. The channels by which the budget constraint depends on the aggregate state are:
 #    * The probability distributions of $\epsilon$ and $z$ are affected by the aggregate state
 #    * Interest rates and wages depend on the future values of $\bar{k}$ and $\bar{\ell}$
 # 1. The probability distributions for the future values of $\{\epsilon, z\}$ are known
 #    * They are fully determined by the Markov transition matrices
-# 1. But the values of $r$ and $w$ are both determined by the future value of $\bar{k}$ (in combination with the exogenous value of $\bar{\ell}$)
+# 1. But the values of $r$ and $w$ are both determined by the future value of $\bar{k}$ (in combination with the exogenous values of $\bar{\ell}$ and $z'$)
 #    * So the only _endogenous_ object that the agent needs to form expectations about, in order to have a complete rational expectation about everything affecting them, is $\bar{k}'$
 #
-# The key result in Krusell and Smith is the discovery that a very simple linear rule does an extraordinarily good job (though not quite perfect) in forecasting $\bar{k'}$
+# The key result in Krusell and Smith is the discovery that a very simple rule, linear in logs, does an extraordinarily good job (though not quite perfect) in forecasting $\bar{k'}$
 #
 # They then argue that, since rationality is surely bounded to some degree, the solution that an agent obtains using a good forecasting rule for $\bar{k}'$ is "good enough" to compute an "approximate" solution to the consumer's optimization problem.
 #
 # They define a generic algorithm to find a forecasting rule for $\bar{k}$ as follows
 #
-# 1. Choose the number of moments $n$ of the distribution of $k$ to be included in the set of variables to forecast $\bar{k}'$. In the simplest case, $n=1$, the only forecasting variable for next period's $\bar{k}'$ is the mean (the first moment, $n=1$)) of current capital, $\bar{k}$.
-# 2. Each individual adopts the same belief about the law motion of these moments, $H_I$ and finds the optimal decision policy, $f_I$, contingent on that guess.
+# 1. Choose the number of moments $n$ of the distribution of $k$ to be included in the set of variables to forecast $\bar{k}'$. In the simplest case, $n=1$, the only forecasting variable for next period's $\bar{k}'$ is the mean (the first moment) of current capital, $\bar{k}$.
+# 2. Each individual adopts the same belief about the law of motion of these moments, $H_I$ and finds the optimal decision policy, $f_I$, contingent on that guess.
 # 3. Use the optimal policy to simulate a history of aggregate capital with a large number of agents. 
 # 4. Characterize the realized law of motion using the same number of moments $n$ 
 # 5. Compare it with the $H_I$, what is taken as given by individuals. 
@@ -133,10 +133,10 @@
 # In the end, the solution to the original problem is well approximated by the following simplified problem:
 #
 # \begin{eqnarray*}
-# V(k, \epsilon; \bar k, z) &=& max_{c, k'}\{U(c) + \beta E[V(k' ,\epsilon'; \bar k', z')|z, \epsilon]\} \\
-# c + k' &=& r(\bar{k}, \bar{\ell}, z)k + w(\bar{k}, \bar{\ell}, z)l\epsilon + (1-\delta)k \\
-# \text{When }~ z=z_g, \quad \mathbb{E}[\log\bar{k}'] & = & a_0 + a_1 \log\bar k \\
-# \text{When }~ z=z_b,  \quad \mathbb{E}[\log\bar{k}'] & = & b_0 + b_1 \log\bar k \\
+# V(k, \epsilon; \bar k, z) &=& \max_{c, k'}\{U(c) + \beta E[V(k' ,\epsilon'; \bar k', z')|z, \epsilon]\} \\
+# c + k' &=& r(\bar{k}, \bar{\ell}, z)k + w(\bar{k}, \bar{\ell}, z)\ell\epsilon + (1-\delta)k \\
+# \text{When }~ z=z_g, \quad \log\bar{k}' & = & a_0 + a_1 \log\bar k \\
+# \text{When }~ z=z_b,  \quad \log\bar{k}' & = & b_0 + b_1 \log\bar k \\
 # k' &\geq& 0 \\
 # \end{eqnarray*}
 
@@ -175,6 +175,7 @@ else:
 
 import matplotlib.pyplot as plt
 import numpy as np
+np.set_printoptions(legacy="1.25")  # print numbers plainly, not as np.float64(...)
 
 from copy import deepcopy
 from HARK.utilities import plot_funcs, make_figs
@@ -199,12 +200,14 @@ KSAgentDictionary = {
     "PermGroFacAgg" : 1.0,                 # Aggregate permanent income growth factor (only matters for simulation)
     "T_age" : None,                        # Age after which simulated agents are automatically killed
     "T_cycle" : 1,                         # Number of periods in the cycle for this agent type
-# Parameters for constructing the "assets above minimum" grid
+# Parameters for constructing the "assets above minimum" grid. It must reach the wealth agents
+# actually hold (about 38 on average in the benchmark, and over 100 for the most patient type
+# below); above its top, HARK extrapolates.
     "aXtraMin" : 0.001,                    # Minimum end-of-period "assets above minimum" value
-    "aXtraMax" : 20,                       # Maximum end-of-period "assets above minimum" value               
+    "aXtraMax" : 400,                      # Maximum end-of-period "assets above minimum" value               
     "aXtraExtra" : None,                   # Some other value of "assets above minimum" to add to the grid
     "aXtraNestFac" : 3,                    # Exponential nesting factor when constructing "assets above minimum" grid
-    "aXtraCount" : 24,                     # Number of points in the grid of "assets above minimum"
+    "aXtraCount" : 64,                     # Number of points in the grid of "assets above minimum"
 # The income process is specified directly below, so HARK's parameters for building one are not needed
     "BoroCnstArt" : 0.0,                   # Artificial borrowing constraint; imposed minimum level of end-of period assets   
     "PermGroFac" : [1.0],                  # Permanent income growth factor
@@ -276,7 +279,7 @@ prb_ub = 1-prb_eb     # Probability of unemployment in the bad state
 p_ind  = 1            # Persistent component of income is always 1
 ell_ug = ell_ub = 0   # Labor supply is zero for unemployed consumers in either agg state
 ell_eg = 1.0/prb_eg   # Labor supply for employed consumer in good state
-ell_eb = 1.0/prb_eb   # 1=pe_g*ell_ge+pu_b*ell_gu=pe_b*ell_be+pu_b*ell_gu
+ell_eb = 1.0/prb_eb   # so prb_eg*ell_eg + prb_ug*ell_ug = prb_eb*ell_eb + prb_ub*ell_ub = 1
 
 # IncShkDstnInd holds one list for each period of the agent's cycle (here there is only one),
 # with one discrete distribution for each aggregate Markov state. Each distribution has
@@ -315,6 +318,9 @@ KSEconomyDictionary = {
     'act_T':1200, # Number of periods for economy to run in simulation
     'intercept_prev': [0.0,0.0], # Make some initial guesses at linear savings rule intercepts for each state
     'slope_prev': [1.0,1.0], # Make some initial guesses at linear savings rule slopes for each state
+    'DampingFac': 0.7, # Weight on the previous saving rule when updating it; at HARK's default of 0.1 the rules cycle and never converge
+    'max_loops': 100,  # Maximum number of updates of the saving rule (HARK's default is 20)
+    'verbose': True,   # Print the saving rule after each update
     'MrkvInit': 0   # Pick a state to start in (we pick the first state)
 }
 
@@ -334,16 +340,16 @@ KSEconomy = CobbDouglasMarkovEconomy(agents = [KSAgent], **KSEconomyDictionary) 
 # %% code_folding=[]
 # Calibrate the magnitude of the aggregate shocks
 
-Tran_g = 1.01 # Productivity z in the good aggregate state
+Tran_g = 1.01 # Aggregate shock in the good state (Krusell and Smith's z_g)
 Tran_b = 0.99 # and the bad state
 
 # The HARK framework allows permanent shocks
 Perm_g = Perm_b = 1.0 # KS assume there are no aggregate permanent shocks
 
-# Aggregate productivity shock distribution by state.
-# First element is probabilities of different outcomes, given the state you are in. 
-# Second element is agg permanent shocks (here we don't have any, so just they are just 1.).
-# Third  element is agg transitory shocks, which are calibrated the same as in Krusell Smith.
+# Aggregate shock distribution by state: the probabilities of the outcomes, then the outcomes,
+# one row for the aggregate permanent shock and one for the aggregate transitory shock.
+# HARK applies the transitory shock to labor, not to total factor productivity, so a shock of
+# 1.01 raises output by 1.01**(1-CapShare), about 0.64 percent, not Krusell and Smith's 1 percent.
 
 KSAggShkDstn = [
      DiscreteDistribution(np.array([1.0]), np.array([[Perm_g], [Tran_g]])), # Aggregate good
@@ -362,10 +368,12 @@ KSEconomy.AggShkDstn = KSAggShkDstn
 # $$\underbrace{\pi_{ss'01}}_{p(s \rightarrow s',u \rightarrow e)}+\underbrace{\pi_{ss'00}}_{p(s \rightarrow s', u \rightarrow u)} = \underbrace{\pi_{ss'11}}_{p(s\rightarrow s', e \rightarrow e) }  + \underbrace{\pi_{ss'10}}_{p(s \rightarrow s', e \rightarrow u)} = \underbrace{\pi_{ss'}}_{p(s\rightarrow s')}$$
 #
 # $$u_s \frac{\pi_{ss'00}}{\pi_{ss'}}+ (1-u_s) \frac{\pi_{ss'10}}{\pi_{ss'}} = u_{s'}$$
+#
+# These are the conditions in Krusell and Smith's model, where unemployment is serially correlated. The implementation above is simpler: each agent's employment is drawn independently each period, with the unemployment rate $u_s$ of the current aggregate state.
 
 # %% [markdown]
 # ### Solving the Model
-# Now, we have fully defined all of the elements of the macroeconomy, and we are in postion to construct an object that represents the economy and to construct a rational expectations equilibrium.
+# Now, we have fully defined all of the elements of the macroeconomy, and we are in position to construct an object that represents the economy and to construct a rational expectations equilibrium.
 
 # %% code_folding=[]
 # Construct the economy, make an initial history, then solve 
@@ -374,17 +382,13 @@ KSEconomy.give_agent_params() # Makes attributes of the economy, attributes of t
 
 KSEconomy.make_AggShkHist() # Make a simulated history of the economy
 
-# Set tolerance level. 
-
-KSEconomy.tolerance = 0.01
-
 # Solve macro problem by finding a fixed point for beliefs
 
 KSEconomy.solve() # Solve the economy using the market method. 
 # i.e. guess the saving function, and iterate until a fixed point
 
 # %% [markdown]
-# The last line above is the converged aggregate saving rule for good and bad times, respectively.
+# Each line above is the aggregate saving rule after one update, $\log A = \text{intercept} + \text{slope} \log M$ for the good and the bad state; the last line is the converged rule. Updating stops when the rule changes by less than HARK's default tolerance, 0.0001.
 
 # %% code_folding=[]
 # Plot some key results
@@ -402,20 +406,19 @@ make_figs('aggregate_savings', True, False, '../../Figures')
 plt.show()
 plt.clf()
 
-print('Consumption function at each aggregate market resources gridpoint (in general equilibrium):')
+print('Consumption function in the good state, at each gridpoint of aggregate market resources (in general equilibrium):')
 m_grid = np.linspace(0,10,200)
 for M in KSAgent.Mgrid:
-    c_at_this_M = KSAgent.solution[0].cFunc[0](m_grid,M*np.ones_like(m_grid)) #Have two consumption functions, check this
+    c_at_this_M = KSAgent.solution[0].cFunc[0](m_grid,M*np.ones_like(m_grid))
     plt.plot(m_grid,c_at_this_M)
 make_figs('consumption_function', True, False, '../../Figures')
 plt.show()
 plt.clf()
 
-print('Savings at each individual market resources gridpoint (in general equilibrium):')
+print('Savings in the bad state, at each gridpoint of aggregate market resources (in general equilibrium):')
 m_grid = np.linspace(0,10,200)
 for M in KSAgent.Mgrid:
     s_at_this_M = m_grid-KSAgent.solution[0].cFunc[1](m_grid,M*np.ones_like(m_grid))
-    c_at_this_M = KSAgent.solution[0].cFunc[1](m_grid,M*np.ones_like(m_grid)) #Have two consumption functions, check this
     plt.plot(m_grid,s_at_this_M)
 make_figs('savings_function', True, False, '../../Figures')
 plt.show()
@@ -522,7 +525,9 @@ KSEconomy_sim.solve()          # Solve macro problem by getting a fixed point dy
 # Get the level of end-of-period assets a for all types of consumers
 aLvl_all = np.concatenate([KSEconomy_sim.reap_state['aLvl'][i] for i in range(len(MyTypes))])
 
-print('Aggregate capital to income ratio is ' + str(np.mean(aLvl_all)))
+K_per_L = np.mean(aLvl_all)  # mean wealth is capital per unit of labor, since mean labor supply is 1
+print('Capital per unit of labor (mean wealth) is ' + str(K_per_L) + ';\n the capital-to-output ratio, (K/L)^(1-CapShare), is '
+      + str(K_per_L**(1 - KSEconomyDictionary['CapShare'])) + ' (quarterly).')
 
 # %% code_folding=[]
 # Plot the distribution of wealth across all agent types
@@ -547,8 +552,10 @@ make_figs('wealth_distribution_2', True, False, '../../Figures')
 plt.show()
 
 # %% code_folding=[]
-# The mean levels of wealth for the three types of consumer are 
-[np.mean(KSEconomy_sim.reap_state['aLvl'][0]),np.mean(KSEconomy_sim.reap_state['aLvl'][1]),np.mean(KSEconomy_sim.reap_state['aLvl'][2])]
+# The mean and highest levels of wealth for the three types of consumer, and the top of the asset grid
+print('Mean wealth by type:    ' + str([round(float(np.mean(KSEconomy_sim.reap_state['aLvl'][i])), 2) for i in range(3)]))
+print('Highest wealth by type: ' + str([round(float(np.max(KSEconomy_sim.reap_state['aLvl'][i])), 2) for i in range(3)]))
+print('Top of the asset grid:  ' + str(KSAgentDictionary['aXtraMax']))
 
 # %% code_folding=[]
 # Plot the distribution of wealth 
@@ -576,7 +583,7 @@ plt.show()
 #
 # Note the nonlinear relationship between wealth and time preference in the economy with three types.  Although the three groups are uniformly spaced in $\beta$ values, there is a lot of overlap in the distribution of wealth of the two impatient types, who are both separated from the most patient type by a large gap.  
 #
-# A model of buffer stock saving that has simplified enough to be [tractable](http://econ.jhu.edu/people/ccarroll/public/lecturenotes/Consumption/TractableBufferStock) yields some insight.  If $\sigma$ is a measure of income risk, $r$ is the interest rate, and $\theta$ is the time preference rate, then for an 'impatient' consumer (for whom $\theta > r$), in the logarithmic utility case an approximate formula for the target level of wealth is:
+# A model of buffer stock saving that has simplified enough to be [tractable](https://llorracc.github.io/TractableBufferStock/) yields some insight.  If $\sigma$ is the probability of becoming unemployed (the model's measure of income risk), $r$ is the interest rate, and $\theta$ is the time preference rate, then for an 'impatient' consumer (for whom $\theta > r$), in the logarithmic utility case an approximate formula for the target level of wealth is:
 #
 # <!-- Search for 'an approximation to target market resources' and note that a=m-1, and \gamma=0 -->
 #
@@ -606,7 +613,7 @@ plt.show()
 # %% [markdown]
 # ## New and Improved Krusell-Smith Model
 #
-# The figures above were generated from a model that is very similar to, but not exactly like, the model presented in Krusell & Smith (1998), using tools that were already in HARK and could be adapted for this purpose.  This model lacks serially correlated employment states for individual agents, but is otherwise identical to the KS model.
+# The figures above were generated from a model that is very similar to, but not exactly like, the model presented in Krusell & Smith (1998), using tools that were already in HARK and could be adapted for this purpose.  It differs from the KS model in three ways. Individual unemployment is drawn independently each period instead of being serially correlated. The aggregate shock multiplies labor instead of total factor productivity, so a shock of 1.01 raises output by about 0.64 percent instead of 1 percent. And because each employed agent's labor is scaled by the inverse of the employment rate, aggregate labor does not fall in bad times.
 #
 # More recently, we have added a model to HARK that exactly replicates the Krusell-Smith model (without dynastic discount factor heterogeneity).  In the cells below, we present a basic example of using this model. The default parameters are taken directly from Krusell & Smith (1998) and their results are replicated almost exactly.
 

@@ -25,7 +25,7 @@ $ nbreproduce
 ##### Install a local conda environment and execute the Jupyter notebook.
 
 ```
-$ conda env create -f environment.yml
+$ conda env create -f binder/environment.yml
 $ conda activate krusellsmith
 # execute the script to create figures
 $ cd Code/Python

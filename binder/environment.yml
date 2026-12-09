@@ -1,7 +1,10 @@
+name: krusellsmith
 channels:
   - conda-forge
-  - defaults
 dependencies:
-  - python=3.8
-  - econ-ark=0.10.8
+  - python=3.12
+  - econ-ark=0.17.2
+  - sympy  # econ-ark 0.17.2 imports sympy without declaring it
   - ipython
+  - matplotlib
+  - scipy

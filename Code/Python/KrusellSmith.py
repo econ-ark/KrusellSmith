@@ -33,7 +33,7 @@
 # - Further edits by Chris Carroll
 
 # %% [markdown]
-# [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/econ-ark/DemARK/master?filepath=notebooks%2FKrusellSmith.ipynb)
+# [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/econ-ark/KrusellSmith/HEAD?filepath=Code%2FPython%2FKrusellSmith.ipynb)
 #
 
 # %% [markdown]
@@ -165,7 +165,7 @@ def in_ipynb():
 # Determine whether to make the figures inline (for spyder or jupyter)
 # vs whatever is the automatic setting that will apply if run from the terminal
 if in_ipynb():
-    # %matplotlib inline generates a syntax error when run from the shell
+    # The magic command for inline figures is a syntax error when run from the shell,
     # so do this instead
     get_ipython().run_line_magic('matplotlib', 'inline') 
 else:
@@ -177,8 +177,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from copy import deepcopy
-from HARK.utilities import plotFuncs, plotFuncsDer, make_figs
-from HARK.distribution import DiscreteDistribution
+from HARK.utilities import plot_funcs, make_figs
+from HARK.distributions import DiscreteDistribution
 
 # %% code_folding=[0]
 # Markov consumer type that allows aggregate shocks
@@ -192,30 +192,20 @@ from HARK.ConsumptionSaving.ConsAggShockModel import AggShockMarkovConsumerType
 KSAgentDictionary = { 
     "LivPrb" : [1.0],                      # Survival probability
     "AgentCount" : 10000,                  # Number of agents of this type (only matters for simulation)
-    "aNrmInitMean" : 0.0,                  # Mean of log initial assets (only matters for simulation)
-    "aNrmInitStd"  : 0.0,                  # Standard deviation of log initial assets (only for simulation)
-    "pLvlInitMean" : 0.0,                  # Mean of log initial permanent income (only matters for simulation)
-    "pLvlInitStd"  : 0.0,                  # Standard deviation of log initial permanent income (only matters for simulation)
+    "kLogInitMean" : 0.0,                  # Mean of log initial capital (only matters for simulation)
+    "kLogInitStd"  : 0.0,                  # Standard deviation of log initial capital (only for simulation)
+    "pLogInitMean" : 0.0,                  # Mean of log initial permanent income (only matters for simulation)
+    "pLogInitStd"  : 0.0,                  # Standard deviation of log initial permanent income (only matters for simulation)
     "PermGroFacAgg" : 1.0,                 # Aggregate permanent income growth factor (only matters for simulation)
     "T_age" : None,                        # Age after which simulated agents are automatically killed
     "T_cycle" : 1,                         # Number of periods in the cycle for this agent type
 # Parameters for constructing the "assets above minimum" grid
     "aXtraMin" : 0.001,                    # Minimum end-of-period "assets above minimum" value
     "aXtraMax" : 20,                       # Maximum end-of-period "assets above minimum" value               
-    "aXtraExtra" : [None],                 # Some other value of "assets above minimum" to add to the grid
+    "aXtraExtra" : None,                   # Some other value of "assets above minimum" to add to the grid
     "aXtraNestFac" : 3,                    # Exponential nesting factor when constructing "assets above minimum" grid
     "aXtraCount" : 24,                     # Number of points in the grid of "assets above minimum"
-# Parameters describing the income process
-    "PermShkCount" : 1,                    # Number of points in discrete approximation to permanent income shocks - no shocks of this kind!
-    "TranShkCount" : 1,                    # Number of points in discrete approximation to transitory income shocks - no shocks of this kind!
-    "PermShkStd" : [0.],                   # Standard deviation of log permanent income shocks - no shocks of this kind!
-    "TranShkStd" : [0.],                   # Standard deviation of log transitory income shocks - no shocks of this kind!
-    "UnempPrb" : 0.0,                      # Probability of unemployment while working - no shocks of this kind!
-    "UnempPrbRet" : 0.00,                  # Probability of "unemployment" while retired - no shocks of this kind!
-    "IncUnemp" : 0.0,                      # Unemployment benefits replacement rate
-    "IncUnempRet" : 0.0,                   # "Unemployment" benefits when retired
-    "tax_rate" : 0.0,                      # Flat income tax rate
-    "T_retire" : 0,                        # Period of retirement (0 --> no retirement)
+# The income process is specified directly below, so HARK's parameters for building one are not needed
     "BoroCnstArt" : 0.0,                   # Artificial borrowing constraint; imposed minimum level of end-of period assets   
     "PermGroFac" : [1.0],                  # Permanent income growth factor
 # New Parameters that we need now    
@@ -247,6 +237,13 @@ AggMrkvArray = \
 np.array([[p_remain,p_change],  # Probabilities of states 0 and 1 next period if in state 0
           [p_change,p_remain]]) # Probabilities of states 0 and 1 next period if in state 1
 KSAgentDictionary['MrkvArray'] = AggMrkvArray
+
+# HARK builds some of an agent's inputs with "constructor" functions. Setting a constructor
+# to None tells HARK to use the object supplied directly instead: here the grid of capital-
+# to-labor ratios above, and the income distribution specified below.
+KSAgentDictionary['constructors'] = AggShockMarkovConsumerType.default_['params']['constructors'].copy()
+KSAgentDictionary['constructors']['MgridBase'] = None
+KSAgentDictionary['constructors']['IncShkDstnInd'] = None
 
 # %%
 # Create the Krusell-Smith agent as an instance of AggShockMarkovConsumerType 
@@ -281,21 +278,21 @@ ell_ug = ell_ub = 0   # Labor supply is zero for unemployed consumers in either 
 ell_eg = 1.0/prb_eg   # Labor supply for employed consumer in good state
 ell_eb = 1.0/prb_eb   # 1=pe_g*ell_ge+pu_b*ell_gu=pe_b*ell_be+pu_b*ell_gu
 
-# IncomeDstn is a list of lists, one for each aggregate Markov state
-# Each contains three arrays of floats, representing a discrete approximation to the income process. 
-# Order: 
-#   state probabilities 
-#   idiosyncratic persistent income level by state (KS have no persistent shocks p_ind is always 1.0)
-#   idiosyncratic transitory income level by state
+# IncShkDstnInd holds one list for each period of the agent's cycle (here there is only one),
+# with one discrete distribution for each aggregate Markov state. Each distribution has
+#   the probabilities of its outcomes (employed, unemployed)
+#   and its outcomes, one row per variable:
+#     idiosyncratic persistent income level (KS have no persistent shocks, so p_ind is always 1.0)
+#     idiosyncratic transitory income level
 
-KSAgent.IncomeDstn[0] = [
-     DiscreteDistribution(np.array([prb_eg,prb_ug]), 
-                          [np.array([p_ind,p_ind]),
-                           np.array([ell_eg,ell_ug])]), # Agg state good
+KSAgent.assign_parameters(IncShkDstnInd=[[
+     DiscreteDistribution(np.array([prb_eg,prb_ug]),
+                          np.array([[p_ind,p_ind],
+                                    [ell_eg,ell_ug]])), # Agg state good
      DiscreteDistribution(np.array([prb_eb,prb_ub]),
-                          [np.array([p_ind,p_ind]),
-                           np.array([ell_eb,ell_ub])])  # Agg state bad
-]
+                          np.array([[p_ind,p_ind],
+                                    [ell_eb,ell_ub]]))  # Agg state bad
+]])
 
 # %% [markdown]
 # Up to this point, individual agents do not have enough information to solve their decision problem yet. What is missing are beliefs about the endogenous macro variables $r$ and $w$, both of which are functions of $\bar{k}$. 
@@ -311,15 +308,14 @@ KSEconomyDictionary = {
     'TranShkAggCount': 1, 
     'PermShkAggStd': [0.0,0.0], 
     'TranShkAggStd': [0.0,0.0], 
-    'DeprFac': 0.025, # Depreciation factor
+    'DeprRte': 0.025, # Depreciation rate
     'DiscFac': 0.99,
     'CRRA': 1.0,
     'PermGroFacAgg': [1.0,1.0],
-    'AggregateL':1.0, # Fix aggregate labor supply at 1.0 - makes interpretation of z easier
     'act_T':1200, # Number of periods for economy to run in simulation
     'intercept_prev': [0.0,0.0], # Make some initial guesses at linear savings rule intercepts for each state
     'slope_prev': [1.0,1.0], # Make some initial guesses at linear savings rule slopes for each state
-    'MrkvNow_init': 0   # Pick a state to start in (we pick the first state)
+    'MrkvInit': 0   # Pick a state to start in (we pick the first state)
 }
 
 # The 'interesting' parts of the CobbDouglasMarkovEconomy
@@ -333,7 +329,7 @@ KSEconomy = CobbDouglasMarkovEconomy(agents = [KSAgent], **KSEconomyDictionary) 
 #
 # Now we construct the $\texttt{AggShkDstn}$ that specifies the evolution of the dynamics of the $\texttt{KSEconomy}$.
 #
-# The structure of the inputs for $\texttt{AggShkDstn}$ follows the same logic as for $\texttt{IncomeDstn}$. Now there is only one possible outcome for each aggregate state (the KS aggregate states are very simple), therefore, each aggregate state has only one possible condition which happens with probability 1.
+# The structure of the inputs for $\texttt{AggShkDstn}$ follows the same logic as for $\texttt{IncShkDstnInd}$. Now there is only one possible outcome for each aggregate state (the KS aggregate states are very simple), therefore, each aggregate state has only one possible condition which happens with probability 1.
 
 # %% code_folding=[]
 # Calibrate the magnitude of the aggregate shocks
@@ -350,8 +346,8 @@ Perm_g = Perm_b = 1.0 # KS assume there are no aggregate permanent shocks
 # Third  element is agg transitory shocks, which are calibrated the same as in Krusell Smith.
 
 KSAggShkDstn = [
-     DiscreteDistribution(np.array([1.0]), [np.array([Perm_g]), np.array([Tran_g])]), # Aggregate good
-     DiscreteDistribution(np.array([1.0]), [np.array([Perm_b]), np.array([Tran_b])])  # Aggregate bad
+     DiscreteDistribution(np.array([1.0]), np.array([[Perm_g], [Tran_g]])), # Aggregate good
+     DiscreteDistribution(np.array([1.0]), np.array([[Perm_b], [Tran_b]]))  # Aggregate bad
 ]
 
 KSEconomy.AggShkDstn = KSAggShkDstn
@@ -374,9 +370,9 @@ KSEconomy.AggShkDstn = KSAggShkDstn
 # %% code_folding=[]
 # Construct the economy, make an initial history, then solve 
 
-KSAgent.getEconomyData(KSEconomy) # Makes attributes of the economy, attributes of the agent
+KSEconomy.give_agent_params() # Makes attributes of the economy, attributes of the agent, and has it build its inputs
 
-KSEconomy.makeAggShkHist() # Make a simulated history of the economy
+KSEconomy.make_AggShkHist() # Make a simulated history of the economy
 
 # Set tolerance level. 
 
@@ -407,9 +403,7 @@ plt.show()
 plt.clf()
 
 print('Consumption function at each aggregate market resources gridpoint (in general equilibrium):')
-KSAgent.unpackcFunc()
 m_grid = np.linspace(0,10,200)
-KSAgent.unpackcFunc()
 for M in KSAgent.Mgrid:
     c_at_this_M = KSAgent.solution[0].cFunc[0](m_grid,M*np.ones_like(m_grid)) #Have two consumption functions, check this
     plt.plot(m_grid,c_at_this_M)
@@ -418,9 +412,7 @@ plt.show()
 plt.clf()
 
 print('Savings at each individual market resources gridpoint (in general equilibrium):')
-KSAgent.unpackcFunc()
 m_grid = np.linspace(0,10,200)
-KSAgent.unpackcFunc()
 for M in KSAgent.Mgrid:
     s_at_this_M = m_grid-KSAgent.solution[0].cFunc[1](m_grid,M*np.ones_like(m_grid))
     c_at_this_M = KSAgent.solution[0].cFunc[1](m_grid,M*np.ones_like(m_grid)) #Have two consumption functions, check this
@@ -435,7 +427,7 @@ plt.show()
 #
 
 # %%
-sim_wealth = KSEconomy.reap_state['aLvlNow'][0]
+sim_wealth = KSEconomy.reap_state['aLvl'][0]
 
 
 print("The mean of individual wealth is "+ str(sim_wealth.mean()) + ";\n the standard deviation is "
@@ -443,19 +435,19 @@ print("The mean of individual wealth is "+ str(sim_wealth.mean()) + ";\n the sta
 
 # %% code_folding=[]
 # Get some tools for plotting simulated vs actual wealth distributions
-from HARK.utilities import getLorenzShares, getPercentiles
+from HARK.utilities import get_lorenz_shares
 
 # The cstwMPC model conveniently has data on the wealth distribution 
 # from the U.S. Survey of Consumer Finances
-from HARK.datasets import load_SCF_wealth_weights
+from HARK.Calibration import load_SCF_wealth_weights
 SCF_wealth, SCF_weights = load_SCF_wealth_weights()
 
 # %% code_folding=[]
 # Construct the Lorenz curves and plot them
 
 pctiles = np.linspace(0.001,0.999,15)
-SCF_Lorenz_points = getLorenzShares(SCF_wealth,weights=SCF_weights,percentiles=pctiles)
-sim_Lorenz_points = getLorenzShares(sim_wealth,percentiles=pctiles)
+SCF_Lorenz_points = get_lorenz_shares(SCF_wealth,weights=SCF_weights,percentiles=pctiles)
+sim_Lorenz_points = get_lorenz_shares(sim_wealth,percentiles=pctiles)
 
 # Plot 
 plt.figure(figsize=(5,5))
@@ -497,14 +489,14 @@ print("The Euclidean distance between simulated wealth distribution and the esti
 
 # %% code_folding=[]
 # Construct the distribution of types
-from HARK.distribution import Uniform
+from HARK.distributions import Uniform
 
 
 # Specify the distribution of the discount factor
 num_types = 3              # number of types we want;
 DiscFac_mean   = 0.9858    # center of beta distribution 
 DiscFac_spread = 0.0085    # spread of beta distribution
-DiscFac_dstn = Uniform(bot=DiscFac_mean-DiscFac_spread, top=DiscFac_mean+DiscFac_spread).approx(num_types).X
+DiscFac_dstn = Uniform(bot=DiscFac_mean-DiscFac_spread, top=DiscFac_mean+DiscFac_spread).discretize(N=num_types).atoms[0]
 
 BaselineType = deepcopy(KSAgent)
 
@@ -512,8 +504,8 @@ MyTypes = [] # initialize an empty list to hold our consumer types
 for nn in range(len(DiscFac_dstn)):
     # Now create the types, and append them to the list MyTypes
     NewType = deepcopy(BaselineType)
-    NewType.DiscFac = DiscFac_dstn[nn]
-    NewType.seed = nn # give each consumer type a different RNG seed
+    NewType.assign_parameters(DiscFac=DiscFac_dstn[nn], seed=nn) # give each consumer type a different RNG seed
+    NewType.reset_rng()
     MyTypes.append(NewType)
 
 # %% code_folding=[]
@@ -521,15 +513,14 @@ for nn in range(len(DiscFac_dstn)):
 KSEconomy_sim = CobbDouglasMarkovEconomy(agents = MyTypes, **KSEconomyDictionary) 
 KSEconomy_sim.AggShkDstn = KSAggShkDstn # Agg shocks are the same as defined earlier
 
-for ThisType in MyTypes:
-    ThisType.getEconomyData(KSEconomy_sim) # Makes attributes of the economy, attributes of the agent
+KSEconomy_sim.give_agent_params() # Makes attributes of the economy, attributes of the agents
 
-KSEconomy_sim.makeAggShkHist() # Make a simulated prehistory of the economy
+KSEconomy_sim.make_AggShkHist() # Make a simulated prehistory of the economy
 KSEconomy_sim.solve()          # Solve macro problem by getting a fixed point dynamic rule
 
 # %% code_folding=[]
 # Get the level of end-of-period assets a for all types of consumers
-aLvl_all = np.concatenate([KSEconomy_sim.reap_state['aLvlNow'][i] for i in range(len(MyTypes))])
+aLvl_all = np.concatenate([KSEconomy_sim.reap_state['aLvl'][i] for i in range(len(MyTypes))])
 
 print('Aggregate capital to income ratio is ' + str(np.mean(aLvl_all)))
 
@@ -537,9 +528,9 @@ print('Aggregate capital to income ratio is ' + str(np.mean(aLvl_all)))
 # Plot the distribution of wealth across all agent types
 sim_3beta_wealth = aLvl_all
 pctiles = np.linspace(0.001,0.999,15)
-sim_Lorenz_points = getLorenzShares(sim_wealth,percentiles=pctiles)
-SCF_Lorenz_points = getLorenzShares(SCF_wealth,weights=SCF_weights,percentiles=pctiles)
-sim_3beta_Lorenz_points = getLorenzShares(sim_3beta_wealth,percentiles=pctiles)
+sim_Lorenz_points = get_lorenz_shares(sim_wealth,percentiles=pctiles)
+SCF_Lorenz_points = get_lorenz_shares(SCF_wealth,weights=SCF_weights,percentiles=pctiles)
+sim_3beta_Lorenz_points = get_lorenz_shares(sim_3beta_wealth,percentiles=pctiles)
 
 ## Plot
 plt.figure(figsize=(5,5))
@@ -557,13 +548,13 @@ plt.show()
 
 # %% code_folding=[]
 # The mean levels of wealth for the three types of consumer are 
-[np.mean(KSEconomy_sim.reap_state['aLvlNow'][0]),np.mean(KSEconomy_sim.reap_state['aLvlNow'][1]),np.mean(KSEconomy_sim.reap_state['aLvlNow'][2])]
+[np.mean(KSEconomy_sim.reap_state['aLvl'][0]),np.mean(KSEconomy_sim.reap_state['aLvl'][1]),np.mean(KSEconomy_sim.reap_state['aLvl'][2])]
 
 # %% code_folding=[]
 # Plot the distribution of wealth 
 for i in range(len(MyTypes)):
     if i<=2:
-        plt.hist(np.log(KSEconomy_sim.reap_state['aLvlNow'][i])\
+        plt.hist(np.log(KSEconomy_sim.reap_state['aLvl'][i])\
                  ,label=r'$\beta$='+str(round(DiscFac_dstn[i],4))\
                  ,bins=np.arange(-2.,np.log(max(aLvl_all)),0.05))
         plt.yticks([])
@@ -626,14 +617,21 @@ from time import time
 from scipy.stats import linregress
 
 # %%
-# Make default KS agent type and economy
-KSeconomy = KrusellSmithEconomy()
-KSeconomy.verbose = False
-KStype = KrusellSmithType()
-KStype.cycles = 0
-KStype.getEconomyData(KSeconomy)
-KSeconomy.agents = [KStype]
-KSeconomy.makeMrkvHist()
+# HARK 0.16.0 through 0.17.2 solve each round of the Krusell-Smith economy with the agents'
+# first beliefs about aggregate saving instead of their updated ones
+# (https://github.com/econ-ark/HARK/issues/1928). Rebuilding the agents' expectations
+# from their current beliefs before each solve corrects this; once HARK is fixed, it is harmless.
+class KrusellSmithAgent(KrusellSmithType):
+    def pre_solve(self):
+        self.construct("transition_arrays", "ProbArray", "mNextArray", "MnextArray", "RnextArray")
+        super().pre_solve()
+
+# Make default KS agent type and economy.  DampingFac is the weight on the previous saving
+# rule when updating it: with HARK's default of 0.1 the updates cycle and never converge.
+KStype = KrusellSmithAgent(seed=0)
+KSeconomy = KrusellSmithEconomy(agents=[KStype], DampingFac=0.7)
+KSeconomy.make_Mrkv_history()
+KSeconomy.give_agent_params()
 
 # %%
 # Solve the Krusell-Smith economy
@@ -652,7 +650,7 @@ for j in range(4):
     plt.xlabel(r'Idiosyncratic market resources $m$')
     plt.ylabel(r'Consumption $c$')
     plt.title('Consumption function by aggregate market resources: ' + state_names[j])
-    plotFuncs(KStype.solution[0].cFunc[j].xInterpolators, 0., 50.)
+    plot_funcs(KStype.solution[0].cFunc[j].xInterpolators, 0., 50.)
 
 # %%
 # Extract history of aggregate capital and run a serial autoregression

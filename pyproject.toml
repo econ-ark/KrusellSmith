@@ -15,7 +15,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
-    # 0.17.2 and HARK's main branch both work; the package works around econ-ark/HARK#1928 (model.py)
+    # 0.17.2 works (HARK's main branch, now 0.18.0.dev, gives identical numbers); the package works around econ-ark/HARK#1928 (model.py)
     "econ-ark>=0.17,<0.18",
     "matplotlib",
     "numpy",

@@ -191,7 +191,8 @@ Another project can install the package from GitHub:
 pip install "krusellsmith1998 @ git+https://github.com/econ-ark/KrusellSmith"
 ```
 
-It requires econ-ark 0.17 (0.17.2 or HARK's main branch).
+It requires econ-ark 0.17 (0.17.2). HARK's main branch gives identical numbers, but its version is now
+0.18.0.dev, which this requirement excludes.
 
 ## Files
 

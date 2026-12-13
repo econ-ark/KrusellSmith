@@ -1,0 +1,36 @@
+[build-system]
+requires = ["uv_build>=0.8.13,<0.13"]
+build-backend = "uv_build"
+
+# The package krusellsmith1998 (in src/) is the computation of Code/Python/KrusellSmith.ipynb.
+# Other projects install it from git; its dependencies are ranges so that it fits their
+# environments. uv.lock pins every version for this repository's own runs.
+[project]
+name = "krusellsmith1998"
+version = "2.0.0"
+description = "Krusell and Smith (1998): the benchmark economy of 'Income and Wealth Heterogeneity in the Macroeconomy', solved with HARK"
+authors = [{ name = "Christopher D. Carroll", email = "ccarroll@jhu.edu" }]
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    # 0.17.2 works (HARK's main branch, now 0.18.0.dev, gives identical numbers); the package works around econ-ark/HARK#1928 (model.py)
+    "econ-ark>=0.17,<0.18",
+    "matplotlib",
+    "numpy",
+    "scipy",
+    "sympy",  # econ-ark 0.17 imports sympy without declaring it
+]
+
+[dependency-groups]
+# What the notebook and the tests need beyond the package
+notebook = [
+    "ipykernel",
+    "jupyterlab",
+    "nbconvert",
+    "pytest",
+]
+
+[tool.uv]
+default-groups = ["notebook"]

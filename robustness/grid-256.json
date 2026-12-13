@@ -1,0 +1,210 @@
+{
+  "description": "Krusell and Smith's (1998) benchmark economy solved with HARK's KrusellSmithType (econ-ark/KrusellSmith, package krusellsmith1998), beside the paper's numbers",
+  "versions": {
+    "econ-ark": "0.17.2",
+    "numpy": "2.5.5",
+    "python": "3.12.11"
+  },
+  "calibration": {
+    "discount_factor": 0.99,
+    "relative_risk_aversion": 1.0,
+    "capital_share": 0.36,
+    "depreciation_rate": 0.025,
+    "labor_endowment": 0.3271,
+    "productivity_bad": 0.99,
+    "productivity_good": 1.01,
+    "unemployment_rate_bad": 0.1,
+    "unemployment_rate_good": 0.04,
+    "mean_duration_bad": 8.0,
+    "mean_duration_good": 8.0,
+    "mean_spell_bad": 2.5,
+    "mean_spell_good": 1.5,
+    "relative_persistence_good_to_bad": 1.25,
+    "relative_persistence_bad_to_good": 0.75
+  },
+  "settings": {
+    "agents": 5000,
+    "periods": 11000,
+    "periods_discarded": 1000,
+    "asset_grid_points": 256,
+    "asset_grid_max": 100.0,
+    "aggregate_grid_points": 25,
+    "damping": 0.7,
+    "tolerance": 0.0001,
+    "max_loops": 100,
+    "seed": 0,
+    "shock_seed": 0
+  },
+  "solution": {
+    "loops": 18,
+    "seconds": 602.1,
+    "saving_rule_log_A_on_log_M": {
+      "bad": {
+        "intercept": -0.12728362313617297,
+        "slope": 1.0229354483386919
+      },
+      "good": {
+        "intercept": -0.12864331405915433,
+        "slope": 1.0233252460550262
+      }
+    }
+  },
+  "law_of_motion": {
+    "hark": {
+      "bad": {
+        "a": 0.08345147953560711,
+        "b": 0.9649123036438425,
+        "R2": 0.9999979672528546,
+        "sigma_pct": 0.0033531121095374127,
+        "observations": 5280
+      },
+      "good": {
+        "a": 0.09475433287937687,
+        "b": 0.9624902030552734,
+        "R2": 0.9999989286290301,
+        "sigma_pct": 0.0025328749723112567,
+        "observations": 4719
+      }
+    },
+    "paper": {
+      "good": {
+        "a": 0.095,
+        "b": 0.962,
+        "R2": 0.999998,
+        "sigma_pct": 0.0028
+      },
+      "bad": {
+        "a": 0.085,
+        "b": 0.965,
+        "R2": 0.999998,
+        "sigma_pct": 0.0036
+      }
+    }
+  },
+  "law_of_motion_predicted_k_difference_max_pct": {
+    "good": 0.09899251386222829,
+    "bad": 0.17695654735305766
+  },
+  "capital_range": [
+    10.854792881812662,
+    12.435712010056497
+  ],
+  "good_share_pct": 47.199999999999996,
+  "den_haan_errors": {
+    "hark_rule": {
+      "mean_pct": 0.05308899973319985,
+      "max_pct": 0.281314013684586
+    },
+    "paper_rule": {
+      "mean_pct": 1.575686417840706,
+      "max_pct": 4.719377348709752
+    }
+  },
+  "price_forecast_errors": {
+    "hark": {
+      "horizon_quarters": 100,
+      "starting_periods": 9900,
+      "max_pct_any_horizon": {
+        "r": 0.17740276162532265,
+        "w": 0.09992756686356685,
+        "k": 0.27782319450837534
+      },
+      "max_pct_at_horizon": {
+        "r": 0.17740276162532265,
+        "w": 0.09992756686356685,
+        "k": 0.27782319450837534
+      }
+    },
+    "paper_max_pct": 0.1
+  },
+  "wealth": {
+    "hark": {
+      "top_pct": {
+        "1": 2.588776878902728,
+        "5": 10.592759458499367,
+        "10": 19.020770099456314,
+        "20": 33.456951348458006,
+        "30": 45.91206570183839
+      },
+      "bottom20_pct": 9.544775922542325,
+      "negative_pct": 0.0,
+      "gini": 0.24006588746243687,
+      "periods_averaged": 10000
+    },
+    "paper": {
+      "top_pct": {
+        "1": 3,
+        "5": 11,
+        "10": 19,
+        "20": 35,
+        "30": 46
+      },
+      "negative_pct": 0,
+      "gini": 0.25,
+      "bottom20_pct": 9
+    },
+    "data": {
+      "top_pct": {
+        "1": 30,
+        "5": 51,
+        "10": 64,
+        "20": 79,
+        "30": 88
+      },
+      "negative_pct": 11,
+      "gini": 0.79
+    }
+  },
+  "aggregates": {
+    "hark": {
+      "complete_markets": {
+        "mean_k": 11.511337452976733,
+        "corr_c_y": 0.6992217451957186,
+        "sd_i": 0.030511546473385717,
+        "corr_y_y4": 0.47981192972825104,
+        "logs": {
+          "corr_c_y": 0.6992384995598425,
+          "sd_i": 0.10583168265380236,
+          "corr_y_y4": 0.4796408927012029
+        }
+      },
+      "incomplete_markets": {
+        "mean_k": 11.595059130696574,
+        "corr_c_y": 0.7084395383153939,
+        "sd_i": 0.030206334607654556,
+        "corr_y_y4": 0.4752087568429837,
+        "logs": {
+          "corr_c_y": 0.7085267400475251,
+          "sd_i": 0.10402881878826306,
+          "corr_y_y4": 0.47504441346867005
+        }
+      }
+    },
+    "paper": {
+      "complete_markets": {
+        "mean_k": 11.54,
+        "corr_c_y": 0.691,
+        "sd_i": 0.031,
+        "corr_y_y4": 0.486
+      },
+      "incomplete_markets": {
+        "mean_k": 11.61,
+        "corr_c_y": 0.701,
+        "sd_i": 0.03,
+        "corr_y_y4": 0.481
+      }
+    }
+  },
+  "precautionary_saving_pct": {
+    "hark": 0.7272975713016994,
+    "paper": 0.6
+  },
+  "largest_holding": 50.780264490329806,
+  "asset_grid_max": 100.0,
+  "record": {
+    "name": "grid-256",
+    "changes": {
+      "asset_grid_points": 256
+    }
+  }
+}

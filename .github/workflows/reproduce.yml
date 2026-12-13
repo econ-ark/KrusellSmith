@@ -1,0 +1,84 @@
+# Keeps the REMARK reproducible.
+#   quick    every push and pull request: build the pinned environment with uv and run reproduce_min.sh,
+#            which runs the tests and checks a small solution against baseline/quick-numbers.json
+#   package  every push and pull request: install the package with pip on Python 3.10 to 3.13, as another
+#            project would, and run the tests
+#   docker   every push and pull request: build the Dockerfile
+#   full     release tags and manual runs: run reproduce.sh in the Docker image, check the regenerated
+#            baseline/numbers.json against the committed one, and upload the executed notebook
+
+name: reproduce
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Run reproduce_min.sh
+        run: ./reproduce_min.sh
+
+  package:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package with pip
+        run: python -m pip install . pytest
+      - name: Run the tests
+        run: python -m pytest -q tests
+
+  docker:
+    if: github.ref_type != 'tag' && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t krusellsmith .
+
+  full:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t krusellsmith .
+      - name: Run reproduce.sh in the image
+        run: |
+          mkdir -p regenerated results
+          cp baseline/numbers.json committed-numbers.json
+          docker run --rm -v "$PWD/results:/app/results" -v "$PWD/regenerated:/app/baseline" krusellsmith
+      - name: Compare with the committed baseline
+        run: python3 .github/check_baseline.py committed-numbers.json regenerated/numbers.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reproduction
+          path: |
+            results/
+            regenerated/
